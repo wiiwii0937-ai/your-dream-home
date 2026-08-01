@@ -9,6 +9,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2, Lock, Mail } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 
+const safeNext = (value: string | null) =>
+  value && value.startsWith("/") && !value.startsWith("//") ? value : null;
+
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
@@ -17,12 +20,14 @@ const Auth = () => {
   const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const next = safeNext(new URLSearchParams(window.location.search).get('next'));
 
   useEffect(() => {
     if (user) {
-      navigate('/admin');
+      if (next) window.location.href = next;
+      else navigate('/admin');
     }
-  }, [user, navigate]);
+  }, [user, navigate, next]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +46,8 @@ const Auth = () => {
           });
         } else {
           toast({ title: '登入成功', description: '歡迎回來！' });
-          navigate('/admin');
+          if (next) window.location.href = next;
+          else navigate('/admin');
         }
       } else {
         const { error } = await signUp(email, password);
