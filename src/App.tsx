@@ -31,6 +31,7 @@ import AdminAnalytics from "./pages/AdminAnalytics";
 import { ArticleDetail } from "./components/ArticleDetail";
 import ProjectDetail from "./pages/ProjectDetail";
 import { FloatingLineButton } from "./components/FloatingLineButton";
+import OAuthConsent from "./pages/OAuthConsent";
 
 const queryClient = new QueryClient();
 
@@ -68,6 +69,7 @@ const App = () => (
                   <Route path="/upload-image" element={<ImageUploadPage />} />
                   <Route path="/admin/content" element={<AdminContent />} />
                   <Route path="/article/:id" element={<ArticleDetail />} />
+                  <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
                   {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
