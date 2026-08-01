@@ -50,7 +50,7 @@ const Auth = () => {
           else navigate('/admin');
         }
       } else {
-        const { error } = await signUp(email, password);
+        const { error } = await signUp(email, password, next ?? undefined);
         if (error) {
           toast({
             title: '註冊失敗',
