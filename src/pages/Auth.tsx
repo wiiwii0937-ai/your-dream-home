@@ -8,9 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Lock, Mail } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
-
-const safeNext = (value: string | null) =>
-  value && value.startsWith("/") && !value.startsWith("//") ? value : null;
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -20,7 +18,8 @@ const Auth = () => {
   const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const next = safeNext(new URLSearchParams(window.location.search).get('next'));
+  const rawNext = new URLSearchParams(window.location.search).get('next');
+  const next = rawNext === null ? null : oauthReturnPath(rawNext);
 
   useEffect(() => {
     if (user) {

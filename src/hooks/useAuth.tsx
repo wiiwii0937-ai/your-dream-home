@@ -1,6 +1,7 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { oauthReturnPath } from '@/lib/oauth-return-path';
 
 interface AuthContextType {
   user: User | null;
@@ -71,7 +72,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signUp = async (email: string, password: string, next?: string) => {
-    const redirectUrl = `${window.location.origin}${next && next.startsWith('/') && !next.startsWith('//') ? next : '/'}`;
+    const redirectUrl = new URL(oauthReturnPath(next), window.location.origin).href;
     const { error } = await supabase.auth.signUp({
       email,
       password,

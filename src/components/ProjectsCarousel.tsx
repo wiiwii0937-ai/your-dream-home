@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/utils';
 import { useTrackClick } from '@/components/ActivityTrackerProvider';
+import { useWebMCP } from 'use-webmcp-tool';
+import { runWebMCPTool } from '@/lib/webmcp-telemetry';
 
 /** Append resize params for mobile-optimized images */
 function optimizeImageUrl(url: string | null, width = 600, quality = 70): string {
@@ -26,7 +28,7 @@ interface ProjectItem {
 
 export function ProjectsCarousel() {
   const trackClick = useTrackClick();
-  const { data: projects = [] } = useQuery({
+  const { data: projects = [], isLoading, isError } = useQuery({
     queryKey: ['project-items-carousel'],
     queryFn: async () => {
       const { data } = await supabase
@@ -59,12 +61,27 @@ export function ProjectsCarousel() {
     return () => clearInterval(timer);
   }, [next, isHovered, totalPages]);
 
-  if (projects.length === 0) return null;
-
   const visibleProjects = projects.slice(
     currentPage * itemsPerPage,
     currentPage * itemsPerPage + itemsPerPage
   );
+
+  useWebMCP({
+    name: 'list_visible_projects',
+    description: 'Read the portfolio projects currently shown on the homepage carousel, including their detail paths.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () => runWebMCPTool('list_visible_projects', () => {
+      if (isLoading) return 'Projects are still loading.';
+      if (isError) throw new Error('Projects could not be loaded.');
+      if (visibleProjects.length === 0) return 'No projects are currently shown.';
+      return visibleProjects.map((project) =>
+        `${project.id}: ${project.title}; category: ${project.category ?? '—'}; path: /portfolio/${encodeURIComponent(project.slug ?? project.id)}`
+      ).join('\n');
+    }),
+  });
+
+  if (projects.length === 0) return null;
 
   return (
     <section className="py-16 bg-background">
